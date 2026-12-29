@@ -16,6 +16,9 @@ export async function recuperer({racine,cle,base='https://public-api.meteofrance
   // Une fois les bulletins du soir obtenus, seul un passage « tout » cherche les corrections.
   const cibles=tout?MASSIFS:MASSIFS.filter(id=>!duSoir(connus.get(id),now));
   let changes=0,erreurs=[];
+  // Contours officiels des massifs, pour la carte : une seule fois suffit.
+  const fCarte=path.join(data,'massifs.geojson');
+  if(!fs.existsSync(fCarte))try{const r=await fetch(`${base}/liste-massifs`,{headers:{apikey:cle,accept:'*/*'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);const g=await r.json();if(!g.features?.length)throw Error('format inattendu');ecrire(fCarte,JSON.stringify(g));changes++}catch(e){erreurs.push('contours : '+e.message)}
   for(const id of cibles){
     try{
       const r=await fetch(`${base}/massif/BRA?id-massif=${id}&format=xml`,{headers:{apikey:cle,accept:'*/*'},signal:AbortSignal.timeout(20000)});

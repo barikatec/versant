@@ -6,7 +6,7 @@ test('heure de Paris été/hiver',()=>{a.equal(paris('2026-05-02T16:00:00'),'202
 test('parution en retard, correction, pas de retour en arrière',async()=>{
   a.equal(MASSIFS.length,35);
   let jour=9,mn='12',retard=new Set(),risque='3',panne=false;
-  const s=http.createServer((q,r)=>{const id=new URL(q.url,'http://x').searchParams.get('id-massif');if(panne){r.statusCode=500;return r.end()}
+  const s=http.createServer((q,r)=>{if(q.url.includes('liste-massifs')){r.statusCode=404;return r.end()}const id=new URL(q.url,'http://x').searchParams.get('id-massif');if(panne){r.statusCode=500;return r.end()}
     const j=retard.has(+id)?jour-1:jour,d=n=>`2024-12-${String(n).padStart(2,'0')}`;
     r.end(xml.replace('ID="73"',`ID="${id}"`).replace(/2024-12-11T18/g,'@V').replace('2024-12-10T16:12',`${d(j)}T16:${mn}`).replace('2024-12-10T16:00',`${d(j)}T16:00`).replace(/@V/g,`${d(j+1)}T18`).replace('RISQUEMAXI="3"',`RISQUEMAXI="${risque}"`))}).listen(0);
   await new Promise(r=>s.on('listening',r));
@@ -19,7 +19,7 @@ test('parution en retard, correction, pas de retour en arrière',async()=>{
   r=await go('2024-12-10T16:40Z');a.equal(r.demandes,0);
   risque='4';mn='50';r=await go('2024-12-10T20:23Z',{tout:true});a.equal(r.changes,35);
   jour=9;r=await go('2024-12-10T21:00Z',{tout:true});a.equal(r.changes,0);
-  panne=true;r=await go('2024-12-11T16:00Z');a.equal(r.erreurs.length,35);
+  panne=true;r=await go('2024-12-11T16:00Z');a.equal(r.erreurs.length,36);
   const h=JSON.parse(fs.readFileSync(path.join(racine,'site/data/historique/3.json')));a.equal(h.length,2);a.equal(h[1].rmax,4);
   s.close();
 });
