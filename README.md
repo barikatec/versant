@@ -17,12 +17,12 @@ L'adresse de l'appli s'affiche à la fin : `https://barikatec.github.io/versant/
 Compare trois massifs avec le PDF officiel, avant de partager l'adresse :
 
 - risque par altitude, rose des pentes et date de validité
-- **situations avalancheuses** : la documentation donne des codes de 1 à 6 sans leurs noms. L'ordre utilisé (`SAT` dans `site/app.js`) est à confirmer.
+- **situations avalancheuses** : codes 2 à 6 confirmés par les textes des bulletins du 28 décembre 2026. Reste le code 1 (neige fraîche), à vérifier après une chute de neige.
 - **heures** : la documentation ne précise pas le fuseau. Le programme les lit en heure de Paris.
 
 ## Horaires
 
-Le BERA paraît vers 16 h, parfois à 17 h 30. Le programme passe toutes les 10 minutes et ne redemande que les massifs manquants. Il cherche aussi les corrections quatre fois par jour. GitHub peut lancer ces passages en retard.
+Le BERA paraît vers 16 h, souvent plus tard : les Pyrénées de l'Est sont déjà arrivées à 19 h 45. Le programme passe toutes les 10 minutes et ne redemande que les massifs manquants. Il cherche aussi les corrections quatre fois par jour. GitHub peut lancer ces passages en retard.
 
 GitHub coupe le planning après 60 jours sans activité : à réactiver chaque automne dans l'onglet Actions.
 
@@ -60,7 +60,7 @@ Automatisation :
   conditions:
     - condition: time
       after: "15:50:00"
-      before: "19:35:00"
+      before: "21:00:00"
     - condition: template
       value_template: "{{ now().month in [11, 12, 1, 2, 3, 4, 5, 6] }}"
   actions:

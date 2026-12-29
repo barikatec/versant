@@ -29,7 +29,7 @@ export function lire(xml,idAttendu){
     pentes:Object.keys(noms).filter(k=>P['@'+k]==='true').map(k=>noms[k]),comPentes:P['@COMMENTAIRE']||'',
     resume:txt(c.RESUME),accidentel:txt(c.ACCIDENTEL),naturel:txt(c.NATUREL),avis:txt(c.AVIS),vigilance:txt(c.VIGILANCE),
     j2:{r:risque(R['@RISQUEMAXIJ2']),date:R['@DATE_RISQUE_J2']?.slice(0,10)||null,texte:txt(c.RisqueJ2),com:txt(c.CommentaireRisqueJ2)},
-    sat:[nb(S['@SAT1']),nb(S['@SAT2'])].filter(n=>n>=1&&n<=6),stabilite:txt(b.STABILITE?.TEXTE),qualite:txt(b.QUALITE?.TEXTE),
+    sat:[nb(S['@SAT1']),nb(S['@SAT2'])].filter(n=>n>=1&&n<=6),titre:txt(b.STABILITE?.TITRE),stabilite:txt(b.STABILITE?.TEXTESANSTITRE)||txt(b.STABILITE?.TEXTE),qualite:txt(b.QUALITE?.TEXTE),
     sol:{date:E['@DATE']?.slice(0,10)||null,nord:nb(E['@LimiteNord']),sud:nb(E['@LimiteSud']),niveaux:liste(E.NIVEAU).map(n=>({alt:nb(n['@ALTI']),n:nb(n['@N']),s:nb(n['@S'])}))},
     fraiche:{alt:nb(F['@ALTITUDESS']),jours:liste(F.NEIGE24H).map(n=>({date:n['@DATE']?.slice(0,10),min:nb(n['@SS24Min']),max:nb(n['@SS24Max'])}))},
     meteo:{a1:nb(M['@ALTITUDEVENT1']),a2:nb(M['@ALTITUDEVENT2']),texte:txt(M.COMMENTAIRE),echeances:liste(M.ECHEANCE).map(e=>({date:paris(e['@DATE']),dd1:e['@DD1']||'',ff1:nb(e['@FF1']),dd2:e['@DD2']||'',ff2:nb(e['@FF2']),iso:nb(e['@ISO0']),pn:nb(e['@PLUIENEIGE'])}))}};

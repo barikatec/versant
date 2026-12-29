@@ -2,11 +2,11 @@ name: BERA
 on:
   workflow_dispatch:
     inputs:
-      tout: {description: "Revérifier les 36 massifs", type: boolean, default: false}
+      tout: {description: "Revérifier tous les massifs", type: boolean, default: false}
   push: {branches: [main], paths: ["site/**", "scripts/**", ".github/**"]}
-  schedule: # heures UTC ; couvre 15 h 47 - 20 h 57 à Paris, été comme hiver
+  schedule: # heures UTC ; jusqu'à 20 h 57 à Paris en hiver, 21 h 57 en été
     - cron: "47 13 * 1-6,11,12 *"
-    - cron: "7,17,27,37,47,57 14-18 * 1-6,11,12 *"
+    - cron: "7,17,27,37,47,57 14-19 * 1-6,11,12 *"
     - cron: "23 5,8,11,20 * 1-6,11,12 *" # corrections éventuelles
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: bera, cancel-in-progress: false}

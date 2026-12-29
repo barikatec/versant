@@ -1,6 +1,7 @@
 // Récupère les BERA, garde le XML d'origine dans archive/ et prépare les fichiers de l'appli dans site/data/.
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {lire} from './lire.mjs';
-export const MASSIFS=[...Array.from({length:23},(_,i)=>i+1),40,41,...Array.from({length:11},(_,i)=>i+64)];
+// 71 (Andorre) figure dans la documentation, mais l'API répond 404 : son bulletin n'y est pas publié.
+export const MASSIFS=[...Array.from({length:23},(_,i)=>i+1),40,41,...Array.from({length:11},(_,i)=>i+64).filter(i=>i!==71)];
 const jourParis=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(t);
 const heureParis=t=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}).format(t);
 // Bulletin du soir : daté d'aujourd'hui, rédigé après 14 h.
