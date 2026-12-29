@@ -1,0 +1,1 @@
+{"name":"versant","private":true,"type":"module","scripts":{"recuperer":"node scripts/recuperer.mjs","test":"node --test"},"dependencies":{"fast-xml-parser":"^5.0.0"}}

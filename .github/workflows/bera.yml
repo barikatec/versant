@@ -1,0 +1,45 @@
+name: BERA
+on:
+  workflow_dispatch:
+    inputs:
+      tout: {description: "Revérifier les 36 massifs", type: boolean, default: false}
+  push: {branches: [main], paths: ["site/**", "scripts/**", ".github/**"]}
+  schedule: # heures UTC ; couvre 15 h 47 - 20 h 57 à Paris, été comme hiver
+    - cron: "47 13 * 1-6,11,12 *"
+    - cron: "7,17,27,37,47,57 14-18 * 1-6,11,12 *"
+    - cron: "23 5,8,11,20 * 1-6,11,12 *" # corrections éventuelles
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: bera, cancel-in-progress: false}
+jobs:
+  bera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: {name: github-pages, url: "${{ steps.pages.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - id: bera
+        if: github.event_name != 'push'
+        run: npm run --silent recuperer
+        env:
+          METEOFRANCE_API_KEY: ${{ secrets.METEOFRANCE_API_KEY }}
+          TOUT: ${{ inputs.tout || github.event.schedule == '23 5,8,11,20 * 1-6,11,12 *' }}
+      - name: Enregistrer
+        if: steps.bera.outputs.changes > 0
+        run: |
+          git config user.name "bera-robot"
+          git config user.email "bera-robot@users.noreply.github.com"
+          git add site/data archive
+          git commit -m "BERA : ${{ steps.bera.outputs.changes }} bulletins"
+          git pull --rebase origin main
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' || steps.bera.outputs.changes > 0
+        with: {path: site}
+      - id: pages
+        uses: actions/deploy-pages@v4
+        if: github.event_name == 'push' || steps.bera.outputs.changes > 0
