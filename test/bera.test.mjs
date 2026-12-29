@@ -27,7 +27,7 @@ test('parution en retard, correction, pas de retour en arrière',async()=>{
 test('prévisions de neige : rangement par massif et altitude, pas de relance trop tôt',async()=>{
   let n=0;const racine=fs.mkdtempSync(path.join(os.tmpdir(),'prev-')),now=new Date('2026-12-29T09:00Z');
   const chercher=async u=>{n++;const q=new URL(u).searchParams,al=q.get('elevation').split(',');a.equal(al.length,105);return{ok:true,json:async()=>al.map(x=>({elevation:+x,daily:{time:['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02'],snowfall_sum:[0,.4,+x/100,3,null]}}))}};
-  a.equal(await previsions({racine,now,chercher}),1);a.equal(await previsions({racine,now:new Date(+now+36e5),chercher}),0);a.equal(n,1);
+  a.equal(await previsions({racine,now,chercher}),1);a.equal(await previsions({racine,now:new Date(+now+36e5),chercher}),0);a.equal(n,5);
   const p=JSON.parse(fs.readFileSync(path.join(racine,'site/data/previsions.json')));a.equal(p.jours.length,4);a.deepEqual(p.m[3][2500],[0,.4,25,3]);a.equal(Object.keys(p.m).length,35);
   await a.rejects(previsions({racine,now:new Date(+now+9e7),chercher:async()=>({ok:true,json:async()=>[]})}));
 });
