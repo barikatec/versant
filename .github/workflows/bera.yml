@@ -14,7 +14,7 @@ jobs:
   bera:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: {name: github-pages, url: "${{ steps.pages.outputs.page_url }}"}
+    environment: {name: github-pages, url: "${{ steps.essai.outputs.page_url || steps.relance.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
@@ -37,9 +37,26 @@ jobs:
           git commit -m "BERA : ${{ steps.bera.outputs.changes }} bulletins"
           git pull --rebase origin main
           git push
+      # Le site est remis en ligne dès qu'il diffère du dépôt : un raté de GitHub est ainsi rattrapé au passage suivant.
+      - id: site
+        if: always() && steps.bera.outcome != 'cancelled'
+        run: |
+          a=non
+          [ "${{ github.event_name }}" = push ] && a=oui
+          for f in index previsions; do
+            [ -f site/data/$f.json ] || continue
+            curl -fsS --max-time 20 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/$f.json?t=$GITHUB_RUN_ID" -o /tmp/$f.json && cmp -s /tmp/$f.json site/data/$f.json || a=oui
+          done
+          echo "publier=$a" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push' || steps.bera.outputs.changes > 0
+        if: always() && steps.site.outputs.publier == 'oui'
         with: {path: site}
-      - id: pages
+      - id: essai
+        if: always() && steps.site.outputs.publier == 'oui'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
-        if: github.event_name == 'push' || steps.bera.outputs.changes > 0
+      - if: always() && steps.essai.outcome == 'failure'
+        run: sleep 20
+      - id: relance
+        if: always() && steps.essai.outcome == 'failure'
+        uses: actions/deploy-pages@v4
