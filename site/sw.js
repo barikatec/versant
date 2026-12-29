@@ -1,5 +1,5 @@
 // Réseau d'abord ; la copie enregistrée ne sert que sans connexion, et elle est marquée comme telle.
-const C='bera-v2',BASE=['./','index.html','app.js','style.css','manifest.webmanifest','icone-192.png'];
+const C='bera-v3',BASE=['./','index.html','app.js','carte.json','style.css','manifest.webmanifest','icone-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

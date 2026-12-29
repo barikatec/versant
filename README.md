@@ -69,7 +69,13 @@ Automatisation :
 
 ## Dossiers
 
-- `scripts/` : récupération et lecture du XML
+- `scripts/` : récupération des bulletins et des prévisions de neige ; `carte.mjs` prépare la carte
+
 - `archive/` : XML d'origine, pour l'historique
 - `site/` : l'appli et ses données
 - `test/` : essais avec un bulletin d'exemple (`npm test`)
+
+## Sources
+
+- Bulletins et contours des massifs : Météo-France, Licence Ouverte 2.0
+- Neige à venir : modèles AROME et ARPEGE de Météo-France, via [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, gratuit pour un usage non commercial)
